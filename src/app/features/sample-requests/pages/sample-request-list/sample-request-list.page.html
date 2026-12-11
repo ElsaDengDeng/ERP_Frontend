@@ -1,0 +1,57 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">SAMPLE REQUESTS</p>
+    <h1>見積・サンプル依頼書一覧</h1>
+    <p class="description">依頼内容を確認し、詳細画面から製品発注書を作成できます。</p>
+  </div>
+  <div class="count-card" aria-label="依頼件数">
+    <span>登録件数</span>
+    <strong>{{ facade.state().totalElements }}</strong>
+  </div>
+</section>
+
+<section class="list-card" [attr.aria-busy]="facade.state().loading">
+  <div class="list-toolbar">
+    <div>
+      <h2>サンプル依頼書</h2>
+      <p>依頼日の新しい順に表示</p>
+    </div>
+    <button type="button" class="secondary"
+      [disabled]="facade.state().loading"
+      (click)="facade.load(facade.state().page)">再読み込み</button>
+  </div>
+
+  @if (facade.state().loading) {
+    <div class="loading" role="status">依頼書一覧を読み込んでいます…</div>
+  } @else if (facade.state().error; as message) {
+    <div class="error" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" (click)="facade.load(facade.state().page)">再試行</button>
+    </div>
+  } @else if (facade.state().layoutTree; as layoutTree) {
+    <app-metadata-table
+      [fields]="facade.state().fields"
+      [rows]="facade.state().rows"
+      [layoutTree]="layoutTree"
+      [rowNavigationEnabled]="true"
+      emptyMessage="サンプル依頼書はありません。"
+      (rowActivated)="facade.openAt($event)"
+    />
+
+    <footer class="pagination">
+      <span>
+        {{ facade.state().totalPages === 0 ? 0 : facade.state().page + 1 }}
+        / {{ facade.state().totalPages }} ページ
+      </span>
+      <div>
+        <button type="button"
+          [disabled]="facade.state().loading || facade.state().first"
+          (click)="facade.previousPage()">前へ</button>
+        <button type="button"
+          [disabled]="facade.state().loading || facade.state().last"
+          (click)="facade.nextPage()">次へ</button>
+      </div>
+    </footer>
+  }
+</section>
+

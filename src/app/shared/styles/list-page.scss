@@ -1,0 +1,93 @@
+.page-heading {
+  align-items: end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  color: #95743b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.45rem;
+}
+
+h1, h2, p { margin-top: 0; }
+h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); letter-spacing: -0.04em; margin-bottom: 0.45rem; }
+.description, .list-toolbar p { color: #718078; margin-bottom: 0; }
+
+.count-card {
+  background: #e6ece8;
+  border-radius: 12px;
+  min-width: 120px;
+  padding: 1rem 1.25rem;
+}
+
+.count-card span, .count-card strong { display: block; }
+.count-card span { color: #617168; font-size: 0.72rem; }
+.count-card strong { font-size: 1.7rem; margin-top: 0.15rem; }
+
+.list-card {
+  background: #fff;
+  border: 1px solid #e2e6e3;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgb(31 48 39 / 5%);
+  overflow: hidden;
+}
+
+.list-toolbar, .pagination {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+}
+
+.list-toolbar { border-bottom: 1px solid #e2e6e3; }
+.list-toolbar h2 { font-size: 1rem; margin-bottom: 0.25rem; }
+.list-toolbar p { font-size: 0.75rem; }
+
+button {
+  background: #1f5038;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.6rem 1rem;
+}
+
+button.secondary { background: #eef2ef; color: #2d4939; }
+button:disabled { cursor: default; opacity: 0.4; }
+
+.loading, .error { margin: 1.5rem; padding: 3rem 1rem; text-align: center; }
+.loading { color: #607068; }
+.error { background: #fff1ef; border-radius: 8px; color: #9c3028; }
+.error button { margin-left: 1rem; }
+
+.pagination {
+  border-top: 1px solid #e2e6e3;
+  color: #68766f;
+  font-size: 0.8rem;
+}
+
+.pagination div { display: flex; gap: 0.5rem; }
+
+@media (max-width: 620px) {
+  .page-heading { align-items: stretch; flex-direction: column; gap: 1rem; }
+  .count-card { box-sizing: border-box; width: 100%; }
+}
+
+// Shared styling for plain-table list pages such as the project list.
+:host { display: block; }
+.project-list > header { margin-bottom: 2rem; }
+.project-list > header p { color: #718078; }
+.table-container { overflow-x: auto; background: #fff; border: 1px solid #e2e6e3; border-radius: 14px; }
+.table-container table { width: 100%; border-collapse: collapse; }
+.table-container th, .table-container td { padding: 1rem 1.5rem; border-bottom: 1px solid #e2e6e3; text-align: left; }
+.table-container th { background: #eef2ef; white-space: nowrap; }
+.table-container tbody tr:last-child td { border-bottom: 0; }
+.table-container a { color: #356a50; }
+.project-list > .pagination { justify-content: center; gap: 1rem; margin-top: 1rem; }
+.project-list > [role='alert'] { padding: 1.5rem; background: #fff1ef; border-radius: 8px; color: #9c3028; }
+

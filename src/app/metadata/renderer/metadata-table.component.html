@@ -1,0 +1,43 @@
+<div class="table-frame">
+  <table>
+    <thead>
+      <tr>
+        @for (field of columns(); track field.fieldKey) {
+        <th scope="col">{{ field.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track $index; let rowIndex = $index) {
+      <tr [class.clickable]="rowNavigationEnabled()" [attr.tabindex]="rowNavigationEnabled() ? 0 : null"
+        [attr.role]="rowNavigationEnabled() ? 'link' : null" (click)="activateRow(rowIndex)" (keydown.enter)="
+        activateRowByKeyboard(
+          $event,
+          rowIndex
+        )
+      " (keydown.space)="
+        activateRowByKeyboard(
+          $event,
+          rowIndex
+        )
+      ">
+        @for (field of columns(); track field.fieldKey) {
+        <td>
+          @if (isStatus(field)) {
+          <span class="status">{{ displayValue(row, field) }}</span>
+          } @else {
+          {{ displayValue(row, field) }}
+          }
+        </td>
+        }
+      </tr>
+      } @empty {
+      <tr>
+        <td class="empty" [attr.colspan]="columns().length">
+          {{ emptyMessage() }}
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

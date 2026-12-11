@@ -1,0 +1,23 @@
+@if (workflow(); as state) {
+  <aside class="workflow-bar">
+    <div>
+      <span class="caption">現在の工程</span>
+      <strong>{{ state.currentNode }}</strong>
+    </div>
+
+    <div class="actions">
+      @for (
+        action of state.availableActions;
+        track action.code
+      ) {
+        <button
+          type="button"
+          [disabled]="busy()"
+          (click)="actionRequested.emit(action)"
+        >
+          {{ action.label }}
+        </button>
+      }
+    </div>
+  </aside>
+}

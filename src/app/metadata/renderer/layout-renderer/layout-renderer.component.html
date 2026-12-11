@@ -1,0 +1,68 @@
+<ng-container
+  *ngTemplateOutlet="
+    renderNode;
+    context: {
+      $implicit: layoutTree(),
+      context: dataContext()
+    }
+  "
+/>
+
+<ng-template
+  #renderNode
+  let-node
+  let-context="context"
+>
+  @switch (rendererFactory.resolve(node)) {
+    @case ('CONTAINER') {
+      @for (child of node.children; track child.key) {
+        <ng-container
+          *ngTemplateOutlet="
+            renderNode;
+            context: {
+              $implicit: child,
+              context: context
+            }
+          "
+        />
+      }
+    }
+
+    @case ('SECTION') {
+      <app-section-renderer [node]="node">
+        @for (child of node.children; track child.key) {
+          <ng-container
+            *ngTemplateOutlet="
+              renderNode;
+              context: {
+                $implicit: child,
+                context: context
+              }
+            "
+          />
+        }
+      </app-section-renderer>
+    }
+
+    @case ('GRID') {
+      <app-grid-renderer
+        [node]="node"
+        [fieldDefinitions]="fieldDefinitions()"
+        [dataContext]="context"
+        [formGroup]="formGroup()"
+        [selectOptions]="selectOptions()"
+        [rowSelectOptions]="rowSelectOptions()"
+      />
+    }
+
+    @case ('FIELD') {
+      <app-field-renderer
+        [node]="node"
+        [fieldDefinitions]="fieldDefinitions()"
+        [dataContext]="context"
+        [control]="control(node)"
+        [options]="options(node)"
+      />
+    }
+  }
+</ng-template>

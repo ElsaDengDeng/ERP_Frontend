@@ -1,0 +1,36 @@
+<main class="detail-page">
+  <nav class="breadcrumb" aria-label="パンくず">
+    <a routerLink="/processing-instructions">← 加工指示書一覧へ戻る</a>
+  </nav>
+  @if (facade.state(); as state) {
+    <header class="page-heading">
+      <h1>{{ state.dataContext?.processingInstruction?.instructionNo || '加工指示書詳細' }}</h1>
+      <button type="button" (click)="reload()" [disabled]="state.loading.page || state.loading.workflow">再読み込み</button>
+    </header>
+    @if (state.loading.page) {
+      <div class="message-card" role="status">加工指示書詳細を読み込んでいます…</div>
+    } @else {
+      @if (state.error; as message) {
+        <div class="message-card message-card--error" role="alert">{{ message }}</div>
+      }
+      @if (facade.workflowError(); as message) {
+        <div class="message-card" role="status">{{ message }}</div>
+      }
+      @if (facade.actionError(); as message) {
+        <div class="message-card message-card--error" role="alert">{{ message }}</div>
+      }
+      @if (state.layoutTree; as layoutTree) {
+        @if (state.dataContext; as dataContext) {
+          <div class="detail-content">
+            @if (state.workflow; as workflow) {
+              <app-workflow-action-bar [workflow]="workflow" [busy]="state.loading.workflow"
+                (actionRequested)="facade.executeWorkflowAction($event)" />
+            }
+            <app-layout-renderer [layoutTree]="layoutTree" [fieldDefinitions]="state.fieldDefinitions"
+              [dataContext]="dataContext" />
+          </div>
+        }
+      }
+    }
+  }
+</main>

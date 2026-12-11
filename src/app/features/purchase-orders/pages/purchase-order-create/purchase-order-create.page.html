@@ -1,0 +1,73 @@
+<main class="detail-page">
+    <nav class="breadcrumb" aria-label="パンくず">
+        @if (facade.source(); as source) {
+        <a [routerLink]="['/sample-requests', source.id]">← 見積・サンプル依頼詳細へ戻る</a>
+        } @else {
+        <a routerLink="/sample-requests">← 見積・サンプル依頼一覧へ戻る</a>
+        }
+    </nav>
+    <header class="page-heading">
+        <div>
+            <p class="page-caption">見積・サンプル依頼から作成</p>
+            <h1>製品発注書の作成</h1>
+        </div>
+    </header>
+    @if (facade.loading()) {
+    <div class="message-card" role="status">入力データを読み込んでいます…</div>
+    }
+    @if (facade.error(); as message) {
+    <div class="message-card message-card--error" role="alert">{{ message }}</div>
+    }
+    @if (facade.workflowError(); as message) {
+    <div class="message-card message-card--error" role="alert">{{ message }}</div>
+    }
+    @if (facade.success(); as message) {
+    <div class="message-card message-card--success" role="status">
+        <p>{{ message }}</p><a routerLink="/orders">製品発注一覧を開く</a>
+    </div>
+    }
+    @if (facade.requiresReload()) {
+    <div class="message-card" role="alert">
+        依頼書詳細で工程と製品発注一覧の登録状況を確認してください。
+    </div>
+    }
+    @if (facade.dataContext(); as context) {
+    @if (facade.source(); as source) {
+    <p>元依頼番号：{{ source.requestNo }} ／ 仕入先：{{ source.supplierName }}</p>
+    }
+    @if (facade.detailLayout(); as layout) {
+    <app-layout-renderer [layoutTree]="layout" [fieldDefinitions]="facade.detailFields()" [dataContext]="context" />
+    }
+    @if (!facade.success()) {
+    @if (!facade.canCreateOrder() && !facade.submitting() && !facade.requiresReload() && !facade.workflowError()) {
+    <div class="message-card">現在の依頼状態または案件工程では製品発注書を作成できません。</div>
+    }
+    <section class="order-create-section" aria-labelledby="create-heading">
+        <header class="order-create-heading">
+            <h2 id="create-heading">発注情報</h2>
+            <p>発注数量と確定した単価を入力してください。希望単価は自動転記しません。</p>
+        </header>
+        <form [formGroup]="facade.form" (ngSubmit)="facade.save()">
+            <fieldset class="form-fieldset" [disabled]="!facade.canCreateOrder()">
+                <legend class="visually-hidden">製品発注書の入力</legend>
+                @if (facade.orderLayout(); as layout) {
+                <div class="form-layout">
+                    <app-layout-renderer [layoutTree]="layout" [fieldDefinitions]="facade.orderFields()"
+                        [dataContext]="context" [formGroup]="facade.form" />
+                </div>
+                }
+            </fieldset>
+            @if (facade.form.touched && facade.form.invalid) {
+            <p class="message-card message-card--error" role="alert">
+                必須項目と入力内容を確認してください。数量・単価は0.0001以上、小数点以下4桁以内で入力してください。
+            </p>
+            }
+            <p class="form-note">発注書を作成後、製品発注書画面で発注確定を行います。</p>
+            <button type="submit" class="primary-button" [disabled]="!facade.canCreateOrder()">
+                {{ facade.submitting() ? '作成中…' : '製品発注書を作成' }}
+            </button>
+        </form>
+    </section>
+    }
+    }
+</main>

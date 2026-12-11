@@ -1,0 +1,27 @@
+<main class="journal-page">
+  <nav><a routerLink="/accounting/journals/list">← 仕訳一覧</a></nav><h1>仕訳の作成</h1>
+  @if(facade.loading()){<p role="status">画面を読み込んでいます…</p>}
+  @if(facade.error(); as message){<p class="message error" role="alert">{{message}}</p>}
+  @if(facade.requiresReload()){
+    <p class="message">保存結果が確定していません。仕訳一覧で同じ番号の登録状況を確認してください。</p>
+    <a routerLink="/accounting/journals/list">一覧で確認する</a>
+  }
+  @if(facade.layout(); as tree){
+    <form [formGroup]="facade.form" (ngSubmit)="facade.save()" class="card">
+      <fieldset [disabled]="!facade.canSave()">
+        <div class="toolbar">
+          <button type="button" [disabled]="facade.editor.lines.length>=200" (click)="facade.editor.add()">明細を追加</button>
+          <label>削除する明細<select [formControl]="removeIndex"><option [ngValue]="null">選択してください</option>
+            @for(row of facade.editor.lines.controls; track row; let i=$index){<option [ngValue]="i">行 {{row.controls.lineNo.value}}</option>}
+          </select></label>
+          <button type="button" [disabled]="removeIndex.value===null" (click)="removeLine()">選択行を削除</button>
+        </div>
+        <app-layout-renderer [layoutTree]="tree" [fieldDefinitions]="facade.fields()" [dataContext]="facade.context()"
+          [formGroup]="facade.form" [selectOptions]="facade.selectOptions()" [rowSelectOptions]="facade.rowSelectOptions()" />
+      </fieldset>
+      @if(facade.form.touched&&facade.form.invalid){<p class="message error">必須項目、行番号の重複、整数円、借貸の片側入力、取引先を確認してください。</p>}
+      <p class="form-note">下書きは貸借不一致でも保存できます。保存後に検証・申請を行います。</p>
+      <button class="primary" type="submit" [disabled]="!facade.canSave()">{{facade.saving()?'保存中…':'下書きを保存'}}</button>
+    </form>
+  }
+</main>

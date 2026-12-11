@@ -1,0 +1,36 @@
+生産管理・会計管理の業務権限
+==========================
+
+DEMO_ADMINにDEMO_BUSINESS_ADMINの全社業務ロールを追加するSQLを用意した。
+DB/共通権限管理SQL/Authorization_DemoAdmin_Business_README.txtの手順を参照。
+システム管理者だから全メニューを表示する特例はない。DBの個別業務権限で表示する。
+DEMO_USERの発注参照など、一般ユーザーの範囲はそのまま維持する。
+
+メニュー・直接URLの対応
+  /dashboard -> production_dashboard.read
+  /projects と詳細 -> project.read
+  /estimation-request と詳細 -> sample_request.read
+  /projects/:projectId/sample-requests/new -> sample_request.create
+  /orders と詳細 -> purchase_order.read
+  /purchase-orders/new/:sampleRequestId -> purchase_order.create
+  /processing-instructions と詳細 -> processing_instruction.read
+  /processing-instructions/new/:purchaseOrderId -> processing_instruction.create
+  /delivery-schedules -> delivery_schedule.read（画面は準備中）
+  /production-reports -> production_report.read（画面は準備中）
+  /accounting -> accounting_dashboard.read
+  /accounting/journals/* -> journal.read
+  /accounting/receivables/* -> receivable.read
+  /accounting/payables/* -> payable.read
+  /accounting/assets/* -> fixed_asset.read
+  /accounting/reports/* -> accounting_report.read
+  /accounting/settings/* -> accounting_setting.read
+
+会計メニューのグループ・各項目のURLを一意に修正した。
+固定資産のグループが買掛管理へ移動する問題と、複数の設定項目が同じ画面へ移動する問題を解消。
+仕訳の既存一覧・入力・詳細画面はJOURNAL_ROUTESへ接続する。
+未接続だったAPIサービスの参照先と明細行別選択肢を補完し、入力候補APIを追加した。
+その他の会計メニューの「準備中」画面は維持する。
+
+反映後はバックエンド/フロントエンドを再起動し、ログインし直すかページを再読込する。
+バックエンドは通常起動（パスワード初期登録フラグなし）。
+試験: npm run build、npm test -- --watch=false。

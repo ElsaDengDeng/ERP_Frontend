@@ -1,0 +1,40 @@
+<main class="detail-page">
+  <nav class="breadcrumb" aria-label="パンくず">
+    <a routerLink="/orders">
+      ← 製品発注書へ戻る
+    </a>
+  </nav>
+
+  @if (facade.state(); as state) {
+  @if (state.loading.page) {
+  <div class="message-card" role="status">
+    受注詳細を読み込んでいます…
+  </div>
+  } @else if (state.error) {
+  <div class="message-card message-card--error" role="alert">
+    {{ state.error }}
+  </div>
+  } @else if (
+  state.layoutTree;
+  as layoutTree
+  ) {
+  @if (
+  state.dataContext;
+  as dataContext
+  ) {
+  <div class="detail-content">
+    @if (
+    state.workflow;
+    as workflow
+    ) {
+    <app-workflow-action-bar [workflow]="workflow" [busy]="state.loading.workflow"
+      (actionRequested)="facade.executeWorkflowAction($event)" />
+    }
+
+    <app-layout-renderer [layoutTree]="layoutTree" [fieldDefinitions]="state.fieldDefinitions"
+      [dataContext]="dataContext" />
+  </div>
+  }
+  }
+  }
+</main>

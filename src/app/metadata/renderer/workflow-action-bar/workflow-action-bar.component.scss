@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.workflow-bar {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.caption {
+  color: #65746c;
+  display: block;
+  font-size: 0.75rem;
+  margin-bottom: 4px;
+}
+
+strong {
+  color: #1d2923;
+  font-size: 0.9375rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  background: #356a50;
+  border: 1px solid #356a50;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 9px 16px;
+
+  &:hover {
+    background: #28583f;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgb(53 106 80 / 25%);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .workflow-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}

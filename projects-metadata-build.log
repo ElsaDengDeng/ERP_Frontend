@@ -1,0 +1,32 @@
+
+> erp-frontend@0.0.0 build
+> ng build
+
+> Building...
+√ Building...
+Initial chunk files | Names                              |  Raw size | Estimated transfer size
+chunk-BDC4FLC3.js   | -                                  | 261.65 kB |                71.56 kB
+main-D332LFPK.js    | main                               |  15.18 kB |                 3.80 kB
+styles-B5YXY4FV.css | styles                             | 203 bytes |               203 bytes
+
+                    | Initial total                      | 277.03 kB |                75.57 kB
+
+Lazy chunk files    | Names                              |  Raw size | Estimated transfer size
+chunk-KTOBOK2K.js   | -                                  |  40.58 kB |                 8.32 kB
+chunk-BW4ZO5YI.js   | production-dashboard-page          |  21.18 kB |                 5.67 kB
+chunk-RB2OUXYM.js   | -                                  |  15.79 kB |                 4.02 kB
+chunk-XXMVIVTG.js   | purchase-order-list-page           |   8.53 kB |                 2.56 kB
+chunk-YDLDE2DL.js   | project-list-page                  |   8.36 kB |                 2.53 kB
+chunk-6Y5QBQEZ.js   | processing-instruction-create-page |   7.44 kB |                 2.19 kB
+chunk-MFZF53NH.js   | project-detail-page                |   7.21 kB |                 2.52 kB
+chunk-66H5S7C6.js   | purchase-order-detail-page         |   6.32 kB |                 2.16 kB
+chunk-I7BBAL2T.js   | -                                  |   4.03 kB |                 1.50 kB
+chunk-OSLM4BBC.js   | -                                  |   2.95 kB |                 1.19 kB
+chunk-K3B4ZAKB.js   | -                                  |   2.23 kB |               865 bytes
+chunk-6FKEUAIK.js   | -                                  | 437 bytes |               437 bytes
+chunk-PHBNMMDX.js   | -                                  | 211 bytes |               211 bytes
+
+Application bundle generation complete. [2.986 seconds] - 2026-10-09T04:42:15.497Z
+
+Output location: D:\202603\learn\ERP\ERP_Online\ERP_Frontend\dist\ERP_Frontend
+

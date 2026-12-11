@@ -1,0 +1,45 @@
+<section class="grid-section">
+  @if (node().label) {
+  <header class="grid-header">
+    <h2>{{ node().label }}</h2>
+  </header>
+  }
+
+  <div class="table-frame">
+    <table>
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+          <th scope="col">
+            {{ field(column)?.label }}
+          </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows(); track $index; let rowIndex = $index) {
+        <tr>
+          @for (column of columns(); track column.key) {
+          <td>
+            <app-field-renderer 
+              [node]="column" 
+              [fieldDefinitions]="fieldDefinitions()" 
+              [dataContext]="row"
+              [control]="control(column, rowIndex)"
+              [options]="options(column, rowIndex)"
+              [showLabel]="false" />
+          </td>
+          }
+        </tr>
+        } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="columns().length">
+            明細データはありません。
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

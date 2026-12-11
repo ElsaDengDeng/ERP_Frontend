@@ -1,0 +1,31 @@
+
+> erp-frontend@0.0.0 build
+> ng build
+
+> Building...
+√ Building...
+Initial chunk files | Names                              |  Raw size | Estimated transfer size
+chunk-CWIFROBN.js   | -                                  | 270.94 kB |                74.18 kB
+main-4LXJDJEM.js    | main                               |  15.18 kB |                 3.81 kB
+styles-B5YXY4FV.css | styles                             | 203 bytes |               203 bytes
+
+                    | Initial total                      | 286.32 kB |                78.19 kB
+
+Lazy chunk files    | Names                              |  Raw size | Estimated transfer size
+chunk-7ISUBFXW.js   | -                                  |  40.58 kB |                 8.32 kB
+chunk-NFYTHSKJ.js   | production-dashboard-page          |  21.18 kB |                 5.66 kB
+chunk-ZDDLLRCM.js   | -                                  |  18.62 kB |                 4.76 kB
+chunk-BE6J27T4.js   | project-detail-page                |  10.55 kB |                 3.27 kB
+chunk-TWWEY3AA.js   | purchase-order-list-page           |   8.53 kB |                 2.56 kB
+chunk-LCZJVBTW.js   | processing-instruction-create-page |   7.41 kB |                 2.18 kB
+chunk-3DHJBWDI.js   | project-list-page                  |   7.35 kB |                 2.29 kB
+chunk-NTTIV5A7.js   | purchase-order-detail-page         |   6.28 kB |                 2.14 kB
+chunk-XAQHD4OB.js   | -                                  |   3.95 kB |                 1.48 kB
+chunk-55FBIC3U.js   | -                                  |   2.23 kB |               851 bytes
+chunk-2RAWEXXP.js   | -                                  | 437 bytes |               437 bytes
+chunk-VK4BOYD4.js   | -                                  | 211 bytes |               211 bytes
+
+Application bundle generation complete. [2.593 seconds] - 2026-10-09T03:14:46.782Z
+
+Output location: D:\202603\learn\ERP\ERP_Online\ERP_Frontend\dist\ERP_Frontend
+

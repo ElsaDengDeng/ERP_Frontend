@@ -1,0 +1,173 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  color: #596860;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transition: color 0.15s ease;
+}
+
+.field:focus-within .label {
+  color: #226640;
+}
+
+/* 読み取り専用表示 */
+.value {
+  color: #17221c;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+
+  background: #e7f3ec;
+  border: 1px solid #bdd8c8;
+  border-radius: 999px;
+
+  color: #285c42;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* TEXT・NUMBER・DATE・SELECT・TEXTAREA共通 */
+input:not([type="checkbox"]),
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+
+  background: #fff;
+  border: 1px solid #bdc9c2;
+  border-radius: 8px;
+  color: #17221c;
+
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+input:not([type="checkbox"]),
+select {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+textarea {
+  min-height: 80px;
+  padding: 10px;
+  resize: vertical;
+}
+
+input:not([type="checkbox"]):hover,
+select:hover,
+textarea:hover {
+  border-color: #8fa298;
+}
+
+input:not([type="checkbox"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #2f7d50;
+  box-shadow: 0 0 0 3px rgb(47 125 80 / 14%);
+}
+
+/* Angular Formsの入力エラー */
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched,
+textarea.ng-invalid.ng-touched {
+  background: #fffafa;
+  border-color: #c94a4a;
+}
+
+input.ng-invalid.ng-touched:focus,
+select.ng-invalid.ng-touched:focus,
+textarea.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgb(201 74 74 / 14%);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: #f2f5f3;
+  border-color: #d8dfdb;
+  color: #77837c;
+  cursor: not-allowed;
+}
+
+/* Checkbox */
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 4px 0;
+
+  accent-color: #2f7d50;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 3px solid rgb(47 125 80 / 20%);
+  outline-offset: 2px;
+}
+
+/* Grid内部では少しコンパクトにする */
+.field--grid-cell {
+  display: block;
+  min-width: 0;
+
+  .value,
+  .status {
+    font-size: 0.875rem;
+  }
+
+  input:not([type="checkbox"]),
+  select {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 0.875rem;
+  }
+
+  textarea {
+    min-height: 60px;
+    padding: 7px 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.control-error {
+  display: block;
+  padding: 8px 10px;
+
+  background: #fff2f2;
+  border: 1px solid #efb7b7;
+  border-radius: 6px;
+
+  color: #a12b2b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}

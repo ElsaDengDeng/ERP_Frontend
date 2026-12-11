@@ -1,0 +1,19 @@
+<main class="journal-page">
+  <header><div><h1>仕訳一覧</h1><p>申請・承認・転記は仕訳の詳細画面で行います。</p></div>
+    <a class="button" routerLink="/accounting/journals/new">仕訳を作成</a></header>
+  @if (facade.state(); as state) {
+    <section class="card">
+      <div class="toolbar"><span>{{state.totalElements}} 件</span>
+        <button type="button" [disabled]="state.loading" (click)="facade.load(state.page)">再読み込み</button></div>
+      @if(state.error){<p class="message error" role="alert">{{state.error}}</p>}
+      @if(state.loading){<p role="status">読み込んでいます…</p>}
+      @else if(state.layout; as tree){
+        <app-metadata-table [layoutTree]="tree" [fields]="state.fields" [rows]="state.rows"
+          [rowNavigationEnabled]="true" emptyMessage="仕訳はありません。" (rowActivated)="facade.open($event)" />
+      }
+      <footer class="pagination"><span>{{state.totalPages===0?0:state.page+1}} / {{state.totalPages}} ページ</span>
+        <div><button type="button" [disabled]="state.loading||state.page===0" (click)="facade.load(state.page-1)">前へ</button>
+          <button type="button" [disabled]="state.loading||state.page+1>=state.totalPages" (click)="facade.load(state.page+1)">次へ</button></div></footer>
+    </section>
+  }
+</main>

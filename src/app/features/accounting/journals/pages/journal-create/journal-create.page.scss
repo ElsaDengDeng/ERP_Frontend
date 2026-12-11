@@ -1,0 +1,9 @@
+:host{display:block}.journal-page{max-width:1440px;margin:auto;padding:24px;display:grid;gap:18px}
+header,.toolbar,.pagination,.status-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toolbar{justify-content:flex-start}.card{background:white;border:1px solid #dce2e8;border-radius:12px;padding:20px}
+h1{margin:4px 0 12px}.message{padding:14px;background:#eef4ff;border-radius:8px}.error{background:#fff1f0;color:#8f251e}
+button,a.button{padding:9px 15px;border:1px solid #b9c6d4;border-radius:7px;background:white;color:#18324e;cursor:pointer}
+button.primary{background:#193d68;color:white}button:disabled{opacity:.5;cursor:default}
+fieldset{border:0;padding:0;margin:0;min-width:0}label{display:grid;gap:6px}input,select,textarea{padding:9px;max-width:100%;box-sizing:border-box}
+textarea{width:100%;min-height:74px}.reverse-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.form-note{font-size:.9rem;color:#516171}.event{border-left:4px solid #456ea2;padding-left:16px}nav{display:flex;gap:16px}

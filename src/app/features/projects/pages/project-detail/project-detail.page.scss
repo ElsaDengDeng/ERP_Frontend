@@ -1,0 +1,8 @@
+@use '../../../../shared/styles/detail-page.scss';
+
+
+.project-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+button { border: 1px solid #dce4df; border-radius: 7px; padding: 0.6rem 1rem; background: #eef2ef; color: #2d4939; cursor: pointer; }
+button[aria-pressed='true'] { background: #1f5038; color: #fff; }
+.progress-steps { display: grid; gap: 0.75rem; padding-left: 1.5rem; }
+.progress-steps [aria-current='step'] { color: #1f5038; font-weight: 700; }

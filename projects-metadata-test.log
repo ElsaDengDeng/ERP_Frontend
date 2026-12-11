@@ -1,0 +1,35 @@
+
+> erp-frontend@0.0.0 test
+> ng test --watch=false
+
+> Building...
+√ Building...
+Initial chunk files                                                                                   | Names                                                                                              |  Raw size
+spec-app-features-projects-project-metadata.js                                                        | spec-app-features-projects-project-metadata                                                        | 110.30 kB | 
+spec-app-app.js                                                                                       | spec-app-app                                                                                       |  39.05 kB | 
+spec-app-features-purchase-orders-application-purchase-order-detail.facade.js                         | spec-app-features-purchase-orders-application-purchase-order-detail.facade                         |  13.81 kB | 
+chunk-RSTWSNOR.js                                                                                     | -                                                                                                  |   4.75 kB | 
+spec-app-features-processing-instructions-adapters-processing-instruction-workflow-payload.adapter.js | spec-app-features-processing-instructions-adapters-processing-instruction-workflow-payload.adapter |   3.68 kB | 
+chunk-2TIDXBHC.js                                                                                     | -                                                                                                  |   2.96 kB | 
+spec-app-features-purchase-orders-adapters-purchase-order-list.adapter.js                             | spec-app-features-purchase-orders-adapters-purchase-order-list.adapter                             |   2.21 kB | 
+chunk-BMLDK64B.js                                                                                     | -                                                                                                  |   1.77 kB | 
+init-testbed.js                                                                                       | init-testbed                                                                                       |   1.21 kB | 
+spec-app-metadata-services-layout-tree-builder.service.js                                             | spec-app-metadata-services-layout-tree-builder.service                                             |   1.09 kB | 
+vitest-mock-patch.js                                                                                  | vitest-mock-patch                                                                                  | 974 bytes | 
+chunk-Y2KPCPTT.js                                                                                     | -                                                                                                  | 940 bytes | 
+spec-app-metadata-services-value-resolver.service.js                                                  | spec-app-metadata-services-value-resolver.service                                                  | 870 bytes | 
+styles.css                                                                                            | styles                                                                                             | 335 bytes | 
+
+                                                                                                      | Initial total                                                                                      | 183.94 kB
+
+Application bundle generation complete. [2.208 seconds] - 2026-10-09T04:41:52.294Z
+
+
+ RUN  v4.1.11 D:/202603/learn/ERP/ERP_Online/ERP_Frontend
+
+
+ Test Files  7 passed (7)
+      Tests  14 passed (14)
+   Start at  13:41:52
+   Duration  3.17s (transform 1.21s, setup 3.62s, import 1.14s, tests 602ms, environment 12.60s)
+

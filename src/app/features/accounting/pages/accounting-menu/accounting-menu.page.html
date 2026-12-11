@@ -1,0 +1,71 @@
+<div class="accounting-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ACCOUNTING</p>
+      <h1>会計管理</h1>
+      <p class="description">日々の記帳から入出金、月次の確認まで。</p>
+    </div>
+    <label class="period-field" for="accounting-period">
+      対象期間
+      <input id="accounting-period" type="month" required [value]="period()" (change)="changePeriod($any($event.target).value)" />
+    </label>
+  </header>
+
+  <p class="notice"><span class="status-dot" aria-hidden="true"></span>会計管理は準備中です。残高・件数はデータ連携後に表示されます。</p>
+
+  <section aria-labelledby="summary-heading">
+    <div class="section-heading">
+      <h2 id="summary-heading">会計サマリー</h2>
+      <span>{{ period() }} ／ 会計期間の状態：未取得</span>
+    </div>
+    <div class="summary-grid">
+      @for (summary of summaries; track summary.label) {
+        <article class="summary-card">
+          <h3>{{ summary.label }}</h3>
+          <p class="amount" aria-label="未集計">— <small>未集計</small></p>
+          <p class="caption">{{ summary.caption }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <nav class="quick-links" aria-label="会計業務のショートカット">
+    <a href="/accounting#journals">仕訳管理 <span aria-hidden="true">↗</span></a>
+    <a href="/accounting#receivables">売掛・入金 <span aria-hidden="true">↗</span></a>
+    <a href="/accounting#payables">買掛・支払 <span aria-hidden="true">↗</span></a>
+    <a href="/accounting#reports">帳票 <span aria-hidden="true">↗</span></a>
+    <a href="/accounting#settings">会計設定 <span aria-hidden="true">↗</span></a>
+  </nav>
+
+  <div class="workspace-grid">
+    <section class="menu-section" aria-labelledby="menu-heading">
+      <div class="section-heading"><h2 id="menu-heading">会計メニュー</h2><span>業務から選ぶ</span></div>
+      <div class="menu-grid">
+          @for (group of groups(); track group.id) {
+          <article class="menu-card" [id]="group.id" [attr.aria-labelledby]="group.id + '-heading'">
+            <div class="card-heading"><span class="group-number" aria-hidden="true">{{ group.number }}</span><h3 [id]="group.id + '-heading'">{{ group.title }}</h3></div>
+            <p class="group-description">{{ group.description }}</p>
+            <ul>
+              @for (item of group.items; track item.path) {
+                <li><a [routerLink]="['/accounting', group.id, item.path]"><span>{{ item.label }}</span><span class="badge">準備中</span></a></li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+
+    <aside class="task-panel" aria-labelledby="tasks-heading">
+      <div class="section-heading"><h2 id="tasks-heading">対応が必要な項目</h2></div>
+      <p class="task-note">承認や入出金の確認事項をまとめて表示します。</p>
+      <ul>
+        @for (task of tasks; track task) {
+          <li><span>{{ task }}</span><span class="task-count">未取得</span></li>
+        }
+      </ul>
+      <div class="closing-note"><strong>月次の確認</strong><p>仕訳の承認・転記、入出金の消込、試算表の確認後に月次締めを行います。</p></div>
+    </aside>
+  </div>
+</div>
+
+

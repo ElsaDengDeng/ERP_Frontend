@@ -1,0 +1,290 @@
+<main class="dashboard-page">
+  <!-- =====================================================
+       ページヘッダー
+       ===================================================== -->
+  <header class="dashboard-heading">
+    <div>
+      <p class="eyebrow">PRODUCTION DASHBOARD</p>
+      <h1>生産管理ダッシュボード</h1>
+      <p>発注から加工・生産・納品予定までの進捗を確認できます。</p>
+    </div>
+
+    <button type="button" class="secondary" [disabled]="facade.state().loading" (click)="reload()">
+      再読み込み
+    </button>
+  </header>
+
+  <!-- =====================================================
+       検索条件
+       ===================================================== -->
+  <section class="filter-card" aria-labelledby="dashboard-filter-heading">
+    <h2 id="dashboard-filter-heading" class="visually-hidden">検索条件</h2>
+
+    <form class="filter-grid" [formGroup]="filterForm" (ngSubmit)="search()">
+      <div class="filter-field">
+        <label for="dashboard-from"> 対象期間（開始） </label>
+
+        <input id="dashboard-from" type="date" formControlName="from" />
+      </div>
+
+      <div class="filter-field">
+        <label for="dashboard-to"> 対象期間（終了） </label>
+
+        <input
+          id="dashboard-to"
+          type="date"
+          formControlName="to"
+          [attr.aria-invalid]="filterForm.controls.to.invalid"
+          aria-describedby="dashboard-period-error"
+        />
+
+        @if (filterForm.controls.to.hasError('period')) {
+          <p id="dashboard-period-error" class="field-error" role="alert">
+            終了日は開始日以降にしてください。
+          </p>
+        }
+      </div>
+
+      <div class="filter-field">
+        <label for="dashboard-project"> 案件 </label>
+
+        <select id="dashboard-project" formControlName="projectId">
+          <option [ngValue]="null">すべての案件</option>
+
+          @for (option of facade.state().projectOptions; track option.value) {
+            <option [ngValue]="option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="dashboard-factory"> 工場 </label>
+
+        <select
+          id="dashboard-factory"
+          formControlName="factoryId"
+          [attr.aria-disabled]="facade.state().factoryOptions.length === 0"
+        >
+          <option [ngValue]="null">
+            {{ facade.state().factoryOptions.length === 0 ? '登録工場なし' : 'すべての工場' }}
+          </option>
+
+          @for (option of facade.state().factoryOptions; track option.value) {
+            <option [ngValue]="option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="dashboard-status"> 進捗状態 </label>
+
+        <select id="dashboard-status" formControlName="status">
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="dashboard-keyword"> キーワード </label>
+
+        <input
+          id="dashboard-keyword"
+          type="search"
+          formControlName="keyword"
+          placeholder="案件番号・発注番号"
+          maxlength="100"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-actions">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="facade.state().loading"
+          (click)="resetFilter()"
+        >
+          クリア
+        </button>
+
+        <button type="submit" [disabled]="facade.state().loading">検索</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- =====================================================
+       メッセージ
+       ===================================================== -->
+  @if (facade.state().error; as error) {
+    <section class="message-card message-card--error" role="alert">
+      <p>{{ error }}</p>
+
+      <button type="button" (click)="reload()">再試行</button>
+    </section>
+  } @else if (facade.state().loading) {
+    <section class="message-card" role="status" aria-live="polite">
+      生産管理データを読み込んでいます…
+    </section>
+  } @else if (facade.state().dashboard; as dashboard) {
+    <!-- ===================================================
+         KPIサマリー
+         =================================================== -->
+    <section class="summary-grid" aria-label="生産管理サマリー">
+      <article class="summary-card">
+        <span>進行中案件</span>
+        <strong>
+          {{ dashboard.summary.activeProjectCount | number }}
+          件
+        </strong>
+        <small> 現在進行中の案件数 </small>
+      </article>
+
+      <article class="summary-card summary-card--danger">
+        <span>生産遅延</span>
+        <strong>
+          {{ dashboard.summary.delayedOrderCount | number }}
+          件
+        </strong>
+        <small> 完了予定日を超過した発注 </small>
+      </article>
+
+      <article class="summary-card summary-card--warning">
+        <span>未指示数量</span>
+        <strong>
+          {{ quantityText(dashboard.summary.uninstructedQuantities) }}
+        </strong>
+        <small> 発注済み・加工指示前の数量 </small>
+      </article>
+
+      <article class="summary-card">
+        <span>本日生産数</span>
+        <strong>
+          {{ quantityText(dashboard.summary.todayGoodQuantities) }}
+        </strong>
+        <small> 本日報告された良品数量 </small>
+      </article>
+    </section>
+
+    <!-- ===================================================
+         生産進捗・アラート
+         =================================================== -->
+    <section class="dashboard-grid">
+      <!-- 生産進捗一覧 -->
+      <article
+        class="content-card production-progress-card"
+        [attr.aria-busy]="facade.state().loading"
+      >
+        <header class="card-heading">
+          <div>
+            <h2>生産進捗一覧</h2>
+            <p>発注数量に対する加工・生産状況</p>
+          </div>
+
+          <span class="record-count">
+            {{ facade.state().progressRows.length | number }}
+            件
+          </span>
+        </header>
+
+        @if (facade.state().layoutTree; as layoutTree) {
+          <app-metadata-table
+            [fields]="facade.state().fields"
+            [layoutTree]="layoutTree"
+            [rows]="facade.state().progressRows"
+            [rowNavigationEnabled]="true"
+            (rowActivated)="openOrderAt($event)"
+          />
+        } @else {
+          <div class="empty-state" role="status">画面レイアウトを取得できませんでした。</div>
+        }
+      </article>
+
+      <!-- 要対応アラート -->
+      <aside class="content-card alert-card" aria-labelledby="dashboard-alert-heading">
+        <header class="card-heading">
+          <div>
+            <h2 id="dashboard-alert-heading">要対応アラート</h2>
+            <p>優先的な確認が必要な項目</p>
+          </div>
+
+          @if (dashboard.alerts.length > 0) {
+            <span class="alert-count">
+              {{ dashboard.alerts.length }}
+            </span>
+          }
+        </header>
+
+        @if (dashboard.alerts.length > 0) {
+          <ul class="alert-list">
+            @for (
+              alert of dashboard.alerts;
+              track alert.type + '-' + alert.purchaseOrderId + '-' + $index
+            ) {
+              <li
+                class="alert-item"
+                [class.alert-item--error]="alert.severity === 'ERROR'"
+                [class.alert-item--warning]="alert.severity === 'WARNING'"
+              >
+                <div class="alert-item-heading">
+                  <span class="alert-indicator" aria-hidden="true"></span>
+
+                  <strong>
+                    {{ alert.purchaseOrderNo }}
+                  </strong>
+                </div>
+
+                <span>
+                  {{ alert.message }}
+                </span>
+
+                @if (alert.purchaseOrderId !== null) {
+                  <button
+                    type="button"
+                    class="alert-link"
+                    (click)="facade.openOrder(alert.purchaseOrderId)"
+                  >
+                    発注書を確認
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true"> ✓ </span>
+
+            <strong> 対応が必要な項目はありません </strong>
+
+            <small> 現在、遅延や数量不足は検出されていません。 </small>
+          </div>
+        }
+      </aside>
+    </section>
+
+    <!-- ===================================================
+         最終更新情報
+         =================================================== -->
+    <footer class="dashboard-footer">
+      <span>
+        集計日時：
+        {{ dashboard.generatedAt }}
+      </span>
+
+      <span>
+        対象期間：
+        {{ dashboard.period.from }}
+        ～
+        {{ dashboard.period.to }}
+      </span>
+    </footer>
+  } @else {
+    <section class="message-card" role="status">表示できる生産管理データがありません。</section>
+  }
+</main>

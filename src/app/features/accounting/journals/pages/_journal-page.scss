@@ -1,0 +1,116 @@
+// 一覧・詳細共通。会計管理と同じ余白・配色を使い、幅は親の表示領域に収める。
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  color: #1d2923;
+}
+
+.journal-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.journal-page > *, header > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+header, .toolbar, .pagination, .status-strip, nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.toolbar, nav { justify-content: flex-start; }
+
+.card {
+  min-width: 0;
+  max-width: 100%;
+  padding: clamp(20px, 3vw, 32px);
+  background: #fff;
+  border: 1px solid #dfe5e1;
+  border-radius: 13px;
+}
+
+h1 { margin: 0 0 12px; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+h2 { margin: 0 0 16px; font-size: 1.2rem; }
+header p { margin: 0; color: #64736a; font-size: .85rem; line-height: 1.8; }
+a { color: #315840; text-underline-offset: 4px; }
+
+button, a.button {
+  max-width: 100%;
+  padding: 9px 15px;
+  border: 1px solid #bdc9c2;
+  border-radius: 8px;
+  background: #fff;
+  color: #315840;
+  font-size: .85rem;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+a.button { text-decoration: none; }
+button.primary { background: #315840; border-color: #315840; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #5e8a70;
+  outline-offset: 3px;
+}
+
+.status-strip span { padding: 5px 12px; border-radius: 6px; background: #edf2ef; color: #365741; font-size: .75rem; }
+.message { margin: 0; padding: 14px; border-radius: 8px; background: #edf2ef; color: #365741; line-height: 1.8; }
+.error { background: #fff1f0; color: #8f251e; }
+ul.message { padding-left: 32px; }
+.form-note { font-size: .85rem; line-height: 1.8; color: #64736a; }
+.event { border-left: 4px solid #5e8a70; }
+
+// テーブルの最小幅をページへ伝播させない。スクロールは各Rendererのtable-frameが担当。
+app-metadata-table, app-layout-renderer {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 16px;
+}
+
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; max-width: 100%; }
+label { display: grid; gap: 6px; min-width: 0; max-width: 100%; color: #596860; font-size: .85rem; }
+input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px;
+  border: 1px solid #bdc9c2;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d2923;
+  font: inherit;
+  box-sizing: border-box;
+}
+textarea { width: 100%; min-height: 74px; resize: vertical; }
+.reverse-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.pagination { margin-top: 20px; color: #64736a; font-size: .85rem; }
+.pagination > div { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 640px) {
+  .journal-page { gap: 16px; }
+  .card { padding: 16px; }
+  header { flex-direction: column; align-items: stretch; }
+  .toolbar { align-items: stretch; }
+  .toolbar > button, .toolbar > label { flex: 1 1 100%; }
+  .status-strip { justify-content: flex-start; }
+  .reverse-form { grid-template-columns: minmax(0, 1fr); }
+}

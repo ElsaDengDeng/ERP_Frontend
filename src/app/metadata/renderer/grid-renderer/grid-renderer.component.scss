@@ -1,0 +1,169 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.grid-section {
+  background: #fff;
+  border: 1px solid #d8e1dc;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgb(31 52 42 / 6%);
+  overflow: hidden;
+}
+
+.grid-header {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 20px;
+
+  background: #f8faf8;
+  border-bottom: 1px solid #e1e8e4;
+}
+
+.grid-header h2 {
+  color: #1d2923;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/*
+ * 明細列が画面幅を超えた場合は、
+ * Gridだけを横スクロールさせる。
+ */
+.table-frame {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #a9b7af #edf1ef;
+  scrollbar-width: thin;
+}
+
+.table-frame::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.table-frame::-webkit-scrollbar-track {
+  background: #edf1ef;
+}
+
+.table-frame::-webkit-scrollbar-thumb {
+  background: #a9b7af;
+  border: 2px solid #edf1ef;
+  border-radius: 999px;
+}
+
+table {
+  width: 100%;
+  min-width: 1080px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e6ece8;
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* 横スクロール時も列名を判別しやすくする */
+th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  background: #f1f5f2;
+  color: #4b5b52;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+td {
+  min-width: 110px;
+
+  background: #fff;
+  color: #1d2923;
+
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* 行番号などの先頭列 */
+th:first-child,
+td:first-child {
+  min-width: 64px;
+  width: 64px;
+}
+
+/* 仕様・備考など最後の列に余裕を持たせる */
+th:last-child,
+td:last-child {
+  min-width: 180px;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fbfcfb;
+}
+
+tbody tr:hover td {
+  background: #f5faf7;
+}
+
+tbody tr:focus-within td {
+  background: #f2f9f5;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+app-field-renderer {
+  display: block;
+  min-width: 0;
+}
+
+.empty {
+  padding: 40px 16px;
+
+  background: #fafcfb;
+  color: #6e7d75;
+
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* タブレット・スマートフォン */
+@media (max-width: 768px) {
+  .grid-header {
+    min-height: 48px;
+    padding: 0 14px;
+  }
+
+  th,
+  td {
+    padding: 10px;
+  }
+
+  table {
+    min-width: 920px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+}

@@ -1,0 +1,103 @@
+<main class="detail-page">
+  <nav class="breadcrumb" aria-label="パンくず">
+    @if (facade.project(); as project) {
+      <a [routerLink]="['/projects', project.projectId]">← 案件詳細へ戻る</a>
+    } @else {
+      <a routerLink="/projects">← 案件一覧へ戻る</a>
+    }
+  </nav>
+  <h1>見積・サンプル依頼の作成</h1>
+
+  @if (facade.loading()) {
+    <div class="message-card" role="status">入力データを読み込んでいます…</div>
+  }
+  @if (facade.error(); as message) {
+    <div class="message-card message-card--error" role="alert">
+      {{ message }}
+      @if (facade.requiresReload()) {
+        <p><a routerLink="/estimation-request">依頼書一覧で登録状況を確認する</a></p>
+      }
+    </div>
+  }
+  @if (facade.saved(); as saved) {
+    <div class="message-card" role="status">
+      保存しました。<a [routerLink]="['/estimation-request', saved.id]">依頼書詳細を開く</a>
+    </div>
+  } @else if (facade.project(); as project) {
+    <p>案件：{{ project.projectNumber }} ／ {{ project.projectName }}</p>
+
+    <form [formGroup]="facade.form" (ngSubmit)="facade.save()" class="detail-content">
+      <fieldset class="message-card" [disabled]="!facade.canSave()">
+        <legend>依頼情報</legend>
+        <div class="form-grid">
+          <label>依頼番号（必須）
+            <input formControlName="requestNo" maxlength="30" />
+          </label>
+          <label>仕入先（必須）
+            <select formControlName="supplierId">
+              <option [ngValue]="null">選択してください</option>
+              @for (item of facade.options().suppliers; track item.id) {
+                <option [ngValue]="item.id">{{ item.code }}：{{ item.name }}</option>
+              }
+            </select>
+          </label>
+          <label>依頼日（必須）<input type="date" formControlName="requestDate" /></label>
+          <label>回答希望日<input type="date" formControlName="dueDate" /></label>
+          <label>依頼種別
+            <select formControlName="typeCode">
+              <option value="ESTIMATE">見積依頼</option>
+              <option value="SAMPLE">サンプル依頼</option>
+            </select>
+          </label>
+          <label>備考<textarea formControlName="remarks" maxlength="500"></textarea></label>
+        </div>
+        @if (facade.form.touched && facade.form.hasError('dueDateBeforeRequestDate')) {
+          <p role="alert">回答希望日は依頼日以降にしてください。</p>
+        }
+      </fieldset>
+
+      <div formArrayName="details">
+        @for (row of facade.form.controls.details.controls; track row; let index = $index) {
+          <fieldset class="message-card" [formGroupName]="index" [disabled]="!facade.canSave()">
+            <legend>明細 {{ index + 1 }}</legend>
+            <div class="form-grid">
+              <label>製品（必須）
+                <select formControlName="productId" (change)="facade.selectProduct(index)">
+                  <option [ngValue]="null">選択してください</option>
+                  @for (item of facade.options().products; track item.id) {
+                    <option [ngValue]="item.id">{{ item.code }}：{{ item.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>見積依頼数量（必須）
+                <input type="number" min="0.0001" step="0.0001" formControlName="requestQuantity" />
+              </label>
+              <label>サンプル数量（必須）
+                <input type="number" min="0" step="0.0001" formControlName="sampleQuantity" />
+              </label>
+              <label>単位（必須）<input formControlName="unitCode" maxlength="10" /></label>
+              <label>希望単価
+                <input type="number" min="0" step="0.0001" formControlName="targetUnitPrice" />
+              </label>
+              <label>仕様<textarea formControlName="specification" maxlength="500"></textarea></label>
+            </div>
+            @if (row.touched && row.invalid) {
+              <p role="alert">必須項目と数量・単価を確認してください。小数点以下4桁まで入力できます。</p>
+            }
+            <button type="button" [disabled]="facade.form.controls.details.length <= 1"
+              (click)="facade.removeLine(index)">この明細を削除</button>
+          </fieldset>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="button" [disabled]="!facade.canSave()" (click)="facade.addLine()">明細追加</button>
+        <button type="submit" class="primary" [disabled]="!facade.canSave()">
+          {{ facade.submitting() ? '保存中…' : '依頼書を保存' }}
+        </button>
+      </div>
+      <p>保存後も案件工程は「見積・サンプル依頼」です。依頼書詳細から製品発注書を作成できます。</p>
+    </form>
+  }
+</main>
+

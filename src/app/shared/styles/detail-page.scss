@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.detail-page,
+.project-page {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 24px clamp(16px, 3vw, 40px) 48px;
+}
+
+.breadcrumb {
+  margin-bottom: 16px;
+}
+
+.breadcrumb a {
+  color: #356a50;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb a:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid rgb(53 106 80 / 25%);
+  outline-offset: 3px;
+}
+
+.detail-content {
+  display: grid;
+  gap: 20px;
+}
+
+.message-card {
+  background: #fff;
+  border: 1px solid #dce4df;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.message-card--error {
+  background: #fff6f5;
+  border-color: #e7b8b3;
+  color: #9f2d25;
+}
+
+@media (max-width: 640px) {
+  .detail-page,
+.project-page {
+    padding-top: 16px;
+  }
+}

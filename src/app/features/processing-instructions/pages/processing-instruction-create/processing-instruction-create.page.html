@@ -1,0 +1,71 @@
+<main class="detail-page">
+  <h1>加工指示の作成</h1>
+  @if (facade.loading()) {
+    <p role="status">入力データを読み込んでいます…</p>
+  }
+  @if (facade.error(); as message) {
+    <p class="message-card message-card--error" role="alert">{{ message }}</p>
+  }
+  @if (facade.source(); as source) {
+    <p><a [routerLink]="['/orders-detail', source.purchaseOrderId]">← 製品発注書詳細へ戻る</a></p>
+    <p>製品発注番号：{{ source.purchaseOrderNo }} ／ 仕入先：{{ source.supplierName }}</p>
+    @if (facade.saved()) {
+      <p role="status">加工指示を登録しました。</p>
+    } @else {
+      @if (facade.requiresReload()) {
+        <p role="alert">発注書詳細で登録状況・工程を確認してください。</p>
+      }
+      <form [formGroup]="facade.form" (ngSubmit)="facade.save()">
+        <fieldset class="message-card" [disabled]="!facade.canSave()">
+          <legend>加工指示情報</legend>
+          <div class="form-grid">
+            <label>加工指示番号（必須）<input formControlName="instructionNo" maxlength="30" /></label>
+            <label>工場（必須）
+              <select formControlName="factoryId">
+                <option [ngValue]="null">選択してください</option>
+                @for (option of facade.factoryOptions(); track option.value) {
+                  <option [ngValue]="option.value">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+            <label>指示日（必須）<input type="date" formControlName="instructionDate" /></label>
+            <label>加工開始予定日<input type="date" formControlName="plannedStartDate" /></label>
+            <label>加工終了予定日<input type="date" formControlName="plannedEndDate" /></label>
+            <label>備考<textarea formControlName="remarks"></textarea></label>
+          </div>
+          @if (facade.form.touched && (facade.form.controls.instructionNo.invalid
+            || facade.form.controls.factoryId.invalid || facade.form.controls.instructionDate.invalid)) {
+            <p role="alert">加工指示番号（30文字以内）・工場・指示日を入力してください。</p>
+          }
+          @if (facade.form.touched && facade.form.hasError('endBeforeStart')) {
+            <p role="alert">加工終了予定日は加工開始予定日以降にしてください。</p>
+          }
+        </fieldset>
+        <div formArrayName="details">
+          @for (row of facade.form.controls.details.controls; track row; let index = $index) {
+            <fieldset class="message-card" [formGroupName]="index" [disabled]="!facade.canSave()">
+              <legend>明細 {{ row.controls.lineNo.value }}</legend>
+              <p>製品：{{ row.controls.productCode.value }} ／ {{ row.controls.productName.value }}</p>
+              <div class="form-grid">
+                <label>加工工程コード（必須）<input formControlName="processCode" maxlength="30" /></label>
+                <label>加工指示数量（必須）
+                  <input type="number" min="0.0001" step="0.0001" formControlName="instructionQuantity" />
+                </label>
+                <label>単位（必須）<input formControlName="unitCode" maxlength="10" /></label>
+                <label>仕様<textarea formControlName="specification"></textarea></label>
+              </div>
+              @if (row.touched && row.invalid) {
+                <p role="alert">工程コード・数量・単位を確認してください。数量は0.0001以上、小数点以下4桁までです。</p>
+              }
+            </fieldset>
+          } @empty {
+            <p role="alert">加工指示の対象明細がありません。</p>
+          }
+        </div>
+        <button type="submit" class="primary" [disabled]="!facade.canSave()">
+          {{ facade.submitting() ? '登録中…' : '加工指示を登録' }}
+        </button>
+      </form>
+    }
+  }
+</main>

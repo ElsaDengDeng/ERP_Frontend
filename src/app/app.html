@@ -1,0 +1,57 @@
+<div class="app-shell">
+  @if (auth.user(); as user) {
+    <header class="app-header">
+      <button class="icon-button menu-toggle" type="button" aria-label="メニューを開閉" aria-controls="primary-navigation" [attr.aria-expanded]="navigationOpen()" (click)="toggleNavigation()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <a class="brand" routerLink="/home" aria-label="アパレルERP ホーム" (click)="closeNavigation()">
+        <span class="brand-mark">AO</span><span class="brand-copy"><strong>Apparel Operations</strong><small>生産・受発注管理</small></span>
+      </a>
+      <div class="header-actions">
+        <div class="user-menu"><span class="avatar">{{ user.displayName.charAt(0) }}</span><span class="user-copy"><strong>{{ user.displayName }}</strong><small>{{ user.userCode }}</small></span></div>
+        <button type="button" class="logout-button" (click)="logout()" [disabled]="logoutBusy()">{{ logoutBusy() ? '処理中…' : 'ログアウト' }}</button>
+      </div>
+    </header>
+    <aside id="primary-navigation" class="app-sidebar" [class.open]="navigationOpen()">
+      <div class="sidebar-heading"><span>WORKSPACE</span><strong>ERP</strong></div>
+      <nav aria-label="メインナビゲーション">
+        <a class="nav-item" routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNavigation()">ホーム</a>
+        <details class="nav-module" open>
+          <summary class="nav-item module-heading"><span>生産管理</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+          <div class="module-children">
+            @for (item of productionNavigation; track item.path) {
+              @if (auth.has(item.resource, 'read')) { <a class="nav-item" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNavigation()">{{ item.label }}</a> }
+            }
+          </div>
+        </details>
+        @if (hasAccounting()) {
+          <details class="nav-module" [open]="router.url.startsWith('/accounting')">
+            <summary class="nav-item module-heading"><span>会計管理</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="module-children">
+              @if (auth.has('accounting_dashboard', 'read')) { <a class="nav-item" routerLink="/accounting" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeNavigation()">会計ダッシュボード</a> }
+              @for (group of accountingMenu; track group.id) {
+                @if (auth.has(group.resource, 'read')) {
+                <details class="nav-group" [open]="router.url.startsWith('/accounting/' + group.id + '/')">
+                  <summary class="nav-item"><span>{{ group.title }}</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+                  <ul class="nav-leaves">@for (item of group.items; track item.path) {
+                    <li><a class="nav-item nav-leaf" [routerLink]="['/accounting', group.id, item.path]" routerLinkActive="active" (click)="closeNavigation()">{{ item.label }}</a></li>
+                  }</ul>
+                </details>
+                }
+              }
+            </div>
+          </details>
+        }
+        @if (auth.hasSystem('role_assignment')) {
+          <div class="sidebar-heading"><span>ADMINISTRATION</span></div>
+          <a class="nav-item" routerLink="/admin/permissions" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeNavigation()">ユーザー権限の割当</a>
+        }
+      </nav>
+    </aside>
+    @if (navigationOpen()) { <button class="sidebar-backdrop" type="button" aria-label="メニューを閉じる" (click)="closeNavigation()"></button> }
+  }
+  <main [class.app-main]="auth.authenticated()" tabindex="-1">
+    @if (logoutError()) { <p class="logout-error" role="alert">{{ logoutError() }}</p> }
+    <router-outlet />
+  </main>
+</div>

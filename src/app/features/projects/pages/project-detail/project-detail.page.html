@@ -1,0 +1,53 @@
+<main class="detail-page">
+  <nav class="breadcrumb" aria-label="パンくず">
+    <a routerLink="/projects">← 案件一覧へ戻る</a>
+  </nav>
+  @if (facade.state(); as state) {
+    @if (state.loading) {
+      <div class="message-card" role="status">案件詳細を読み込んでいます…</div>
+    } @else if (state.error) {
+      <div class="message-card message-card--error" role="alert">
+        {{ state.error }}
+        <button type="button" (click)="facade.retry()">再試行</button>
+      </div>
+    } @else if (state.detail; as detail) {
+      @if (state.layoutTree; as tree) {
+        <div class="detail-content">
+          <app-project-sample-request-entry [projectId]="detail.project.projectId" />
+          <app-layout-renderer [layoutTree]="tree"
+            [fieldDefinitions]="state.fieldDefinitions" [dataContext]="detail" />
+          <section class="message-card" aria-label="業務工程">
+            <h2>業務工程</h2>
+            @if (detail.progress.steps.length > 0) {
+              <ol class="progress-steps">
+                @for (step of detail.progress.steps; track step.code) {
+                  <li [attr.aria-current]="step.status === 'CURRENT' ? 'step' : null">
+                    {{ step.label }} — {{ facade.progressStatusLabel(step.status) }}
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p>業務フローが開始されていません。</p>
+            }
+          </section>
+          <section class="message-card" aria-label="関連業務">
+            <h2>関連業務</h2>
+            <div class="project-tabs" role="group" aria-label="関連業務の選択">
+              @for (tab of detail.tabs; track tab.tabType) {
+                <button type="button" [attr.aria-pressed]="facade.activeTab() === tab.tabType"
+                  (click)="facade.selectTab(tab.tabType)">{{ tab.label }}（{{ tab.count }}件）</button>
+              }
+            </div>
+            @for (tab of detail.tabs; track tab.tabType) {
+              @if (facade.activeTab() === tab.tabType) {
+                <p>{{ tab.label }}：{{ tab.count }}件のデータがあります。</p>
+              }
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+</main>
+
+

@@ -1,0 +1,46 @@
+<main class="detail-page">
+  <nav class="breadcrumb" aria-label="パンくず">
+    <a routerLink="/sample-requests">← サンプル依頼書一覧へ戻る</a>
+  </nav>
+  <header class="page-heading">
+    <div>
+      <p class="page-caption">見積・サンプル依頼</p>
+      <h1>{{ facade.source()?.requestNo || 'サンプル依頼書詳細' }}</h1>
+    </div>
+    <button type="button" class="secondary-button" [disabled]="facade.loading()"
+      (click)="reload()">再読み込み</button>
+  </header>
+  @if (facade.loading()) {
+    <div class="message-card" role="status">依頼書詳細を読み込んでいます…</div>
+  } @else {
+    <div class="detail-content">
+      @if (facade.error(); as message) {
+        <div class="message-card message-card--error" role="alert">{{ message }}</div>
+      }
+      @if (facade.workflowError(); as message) {
+        <div class="message-card message-card--error" role="alert">{{ message }}</div>
+      }
+      @if (facade.dataContext(); as context) {
+        @if (facade.source(); as source) {
+          <a [routerLink]="['/projects', source.projectId]">案件詳細を開く</a>
+        }
+        @if (facade.detailLayout(); as layout) {
+          <app-layout-renderer [layoutTree]="layout"
+            [fieldDefinitions]="facade.detailFields()" [dataContext]="context" />
+        }
+        @if (facade.canCreateOrder()) {
+          @if (facade.source(); as source) {
+            <a class="primary-button" [routerLink]="['/purchase-orders/new', source.id]">
+              製品発注書を作成
+            </a>
+          }
+        } @else if (!facade.workflowError()) {
+          <div class="message-card">
+            現在の依頼状態または案件工程では製品発注書を作成できません。
+            <a routerLink="/orders">製品発注一覧を開く</a>
+          </div>
+        }
+      }
+    </div>
+  }
+</main>

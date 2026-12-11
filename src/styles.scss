@@ -1,0 +1,21 @@
+:root {
+  color: #1d2923;
+  font-family: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  font-synthesis: none;
+  background: #f2f4f1;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}

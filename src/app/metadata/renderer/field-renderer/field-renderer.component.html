@@ -1,0 +1,89 @@
+@if (field(); as definition) {
+  <div
+    class="field"
+    [class.field--grid-cell]="!showLabel()"
+  >
+    @if (showLabel()) {
+      <label class="label">
+        {{ definition.label }}
+      </label>
+    }
+
+    @if (
+      rendererFactory.resolveField(definition)
+        === 'DISPLAY'
+    ) {
+      @if (
+        definition.formatterType === 'STATUS'
+      ) {
+        <span class="status">
+          {{ displayValue() }}
+        </span>
+      } @else {
+        <span class="value">
+          {{ displayValue() }}
+        </span>
+      }
+    } @else if (control(); as formControl) {
+      @switch (
+        rendererFactory.resolveField(definition)
+      ) {
+        @case ('TEXT') {
+          <input
+            type="text"
+            [formControl]="formControl"
+          />
+        }
+
+        @case ('NUMBER') {
+          <input
+            type="number"
+            [formControl]="formControl"
+          />
+        }
+
+        @case ('DATE') {
+          <input
+            type="date"
+            [formControl]="formControl"
+          />
+        }
+
+        @case ('SELECT') {
+          <select [formControl]="formControl">
+            <option [ngValue]="null">
+              選択してください
+            </option>
+
+            @for (
+              option of options();
+              track option.value
+            ) {
+              <option [ngValue]="option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        }
+
+        @case ('CHECKBOX') {
+          <input
+            type="checkbox"
+            [formControl]="formControl"
+          />
+        }
+
+        @case ('TEXTAREA') {
+          <textarea
+            rows="3"
+            [formControl]="formControl"
+          ></textarea>
+        }
+      }
+    } @else {
+      <span class="control-error">
+        入力Controlが見つかりません。
+      </span>
+    }
+  </div>
+}

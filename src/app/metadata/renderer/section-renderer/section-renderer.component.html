@@ -1,0 +1,11 @@
+<section class="metadata-section">
+  @if (node().label) {
+    <header>
+      <h2>{{ node().label }}</h2>
+    </header>
+  }
+
+  <div class="section-content">
+    <ng-content />
+  </div>
+</section>

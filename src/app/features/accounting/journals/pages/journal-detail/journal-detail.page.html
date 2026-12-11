@@ -1,0 +1,84 @@
+<main class="journal-page">
+  <nav><a routerLink="/accounting/journals/list">← 仕訳一覧</a>
+    <button type="button" [disabled]="facade.loading()||facade.busy()" (click)="reload()">再読み込み</button></nav>
+  @if(facade.loading()){<p role="status">仕訳を読み込んでいます…</p>}
+  @if(facade.error(); as message){<p class="message error" role="alert">{{message}}</p>}
+  @if(facade.message(); as message){<p class="message" role="status">{{message}}</p>}
+  @if(facade.workflowError(); as message){<p class="message error" role="alert">{{message}}</p>}
+  @if(facade.optionsError(); as message){<p class="message error" role="alert">{{message}}</p>}
+  @if(facade.requiresReload()){<p class="message">現在の状態を確認するため、再読み込みしてください。</p>}
+  @if(facade.document(); as journal){
+    <header><div><h1>{{journal.journalNo}}</h1><p>{{journal.description}}</p></div>
+      <div class="status-strip"><span>会計：{{journal.status}}</span><span>承認：{{journal.approvalStatus}}</span>
+        <span>改訂 {{journal.financialRevision}}</span></div></header>
+    @if(journal.originalJournalId!==null){<p class="message">元仕訳：
+      <a [routerLink]="['/accounting/journals',journal.originalJournalId]">{{journal.originalJournalId}}</a> ／ {{journal.reversalReason}}</p>}
+    <section class="card">
+      @if(facade.visibleWorkflow(); as workflow){
+        <app-workflow-action-bar [workflow]="workflow" [busy]="facade.busy()||facade.loading()"
+          (actionRequested)="facade.executeWorkflowAction($event)" />
+      }
+      <label>操作理由<textarea [formControl]="facade.reason" [readonly]="facade.busy()" maxlength="500"></textarea></label>
+      <p class="form-note">変更・差戻し・取下げ・再実行には理由が必要です。</p>
+      <div class="toolbar">
+        @if(!facade.editMode()){
+          <button type="button" [disabled]="!facade.canEdit()" (click)="facade.edit()">下書きを編集</button>
+          <button type="button" [disabled]="!facade.commandReady()" (click)="facade.simulate()">保存済み内容を検証</button>
+          <button type="button" [disabled]="!facade.canPost()" (click)="facade.requestPosting()">
+            {{facade.recovery()&&!facade.recovery()?.eventId?'転記受付を確認':'転記を依頼'}}</button>
+        } @else {
+          <button class="primary" type="button" [disabled]="!facade.canEdit()" (click)="facade.save()">変更を保存</button>
+          <button type="button" [disabled]="facade.busy()" (click)="facade.cancelEdit()">変更を破棄</button>
+        }
+      </div>
+    </section>
+    @if(facade.issues().length){<ul class="message error">@for(issue of facade.issues();track issue.code){<li>{{issue.message}}</li>}</ul>}
+    @if(facade.postingEvent(); as event){
+      <section class="card event"><h2>転記結果</h2><p>{{event.status}} ／ 試行 {{event.attempts}} 回</p>
+        @if(event.error){<p>{{event.error}}</p>}
+        <button type="button" [disabled]="facade.polling()||facade.busy()" (click)="facade.poll()">結果を確認</button>
+        <button type="button" [disabled]="!facade.canRetry()" (click)="facade.retryEvent()">理由を付けて再実行</button>
+      </section>
+    }
+    @if(facade.layout(); as tree){
+      @if(facade.context(); as context){
+        <section class="card">
+          @if(facade.editMode()){
+            <div class="toolbar">
+              <button type="button" [disabled]="!facade.canEdit()||facade.editor.lines.length>=200" (click)="facade.addLine()">明細を追加</button>
+              <label>削除する明細<select [formControl]="removeIndex" [disabled]="facade.busy()">
+                <option [ngValue]="null">選択してください</option>
+                @for(row of facade.editor.lines.controls;track row;let i=$index){<option [ngValue]="i">行 {{row.controls.lineNo.value}}</option>}
+              </select></label>
+              <button type="button" [disabled]="facade.busy()||removeIndex.value===null" (click)="removeLine()">選択行を削除</button>
+            </div>
+          }
+          <fieldset [disabled]="facade.busy()||(facade.editMode()&&!facade.canEdit())">
+            <app-layout-renderer [layoutTree]="tree" [fieldDefinitions]="facade.fields()" [dataContext]="context"
+              [formGroup]="facade.form" [selectOptions]="facade.selectOptions()"
+              [rowSelectOptions]="facade.rowSelectOptions()" />
+          </fieldset>
+          @if(facade.editMode()&&facade.form.touched&&facade.form.invalid){
+            <p class="message error">必須項目、整数円、借貸、行番号、取引先の入力を確認してください。</p>
+          }
+        </section>
+      }
+    }
+    @if(journal.status==='POSTED'&&journal.sourceType==='MANUAL'&&journal.originalJournalId===null){
+      <button type="button" [disabled]="facade.busy()" (click)="facade.openReversal()">対応する逆仕訳を開く</button>
+    }
+    @if(facade.canReverse()||facade.canUpdateReversal()){
+      <section class="card"><h2>{{journal.originalJournalId===null?'逆仕訳の作成':'逆仕訳の日付変更'}}</h2>
+        <p>金額・科目は元仕訳から引き継ぎます。逆仕訳も申請・承認・転記が必要です。</p>
+        <form class="reverse-form" [formGroup]="facade.reversalForm" (ngSubmit)="facade.reverseOrReschedule()">
+          <label>会計期間<select formControlName="fiscalPeriodId"><option [ngValue]="null">選択してください</option>
+            @for(period of facade.periodOptions();track period.id){<option [ngValue]="period.id">{{period.code}} {{period.name}}</option>}
+          </select></label>
+          <label>転記日<input type="date" formControlName="postingDate"></label>
+          <label>理由<textarea formControlName="reason" maxlength="500"></textarea></label>
+          <button type="submit" [disabled]="facade.busy()">{{journal.originalJournalId===null?'逆仕訳の下書きを作成':'日付・理由を変更'}}</button>
+        </form>
+      </section>
+    }
+  }
+</main>

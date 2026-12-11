@@ -1,0 +1,44 @@
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">PROCESSING INSTRUCTIONS</p>
+        <h1>加工指示書</h1>
+        <p class="description">加工指示書を確認できます。</p>
+    </div>
+    <div class="count-card" aria-label="加工指示書数">
+        <span>登録件数</span>
+        <strong>{{ facade.state().totalElements }}</strong>
+    </div>
+</section>
+<section class="list-card" [attr.aria-busy]="facade.state().loading">
+    <div class="list-toolbar">
+        <div>
+            <h2>加工指示書データ</h2>
+            <p>加工指示日時の新しい順に表示</p>
+        </div>
+        <button type="button" class="secondary" (click)="facade.load(facade.state().page)">
+            再読み込み
+        </button>
+    </div>
+
+    @if (facade.state().error) {
+        <div class="error" role="alert">
+            <span>{{ facade.state().error }}</span>
+            <button type="button" (click)="facade.load(facade.state().page)">再試行</button>
+        </div>
+    } @else if (facade.state().loading) {
+        <div class="loading" role="status">加工指示書データを読み込んでいます…</div>
+    } @else if (facade.state().layoutTree; as layoutTree) {
+        <app-metadata-table [fields]="facade.state().fields" [layoutTree]="layoutTree" [rows]="facade.state().instructions"
+            [rowNavigationEnabled]="true" (rowActivated)="facade.openInstructionAt($event)" />
+
+        <footer class="pagination">
+            <span>
+                {{ facade.state().totalPages === 0 ? 0 : facade.state().page + 1 }} / {{ facade.state().totalPages }} ページ
+            </span>
+            <div>
+                <button type="button" [disabled]="facade.state().first" (click)="facade.previousPage()">前へ</button>
+                <button type="button" [disabled]="facade.state().last" (click)="facade.nextPage()">次へ</button>
+            </div>
+        </footer>
+    }
+</section>
