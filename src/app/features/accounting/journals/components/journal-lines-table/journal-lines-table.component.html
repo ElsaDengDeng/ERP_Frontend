@@ -1,0 +1,63 @@
+<div class="table-tools">
+  <p>見出し右端をドラッグして列幅を調整できます。ダブルクリックでその列を初期化できます。</p>
+  <button type="button" (click)="resetWidths()">列幅を初期化</button>
+</div>
+<div class="table-frame" role="region" aria-label="仕訳明細（表内で横スクロールできます）" tabindex="0">
+  <table [style.width.px]="tableWidth()">
+    <caption>仕訳明細・金額はJPY（日本円）</caption>
+    <colgroup>@for(column of columns; track column.key; let i=$index){<col [style.width.px]="widths()[i]">}</colgroup>
+    <thead><tr>
+      @for(column of columns; track column.key; let i=$index){
+        <th scope="col" [class.money]="column.kind==='money'">
+          <span class="column-label" [title]="column.label">{{column.label}}</span>
+          <button type="button" class="column-resizer" role="separator" aria-orientation="vertical"
+            [attr.aria-label]="column.label+'の列幅'" aria-valuemin="48" aria-valuemax="800" [attr.aria-valuenow]="widths()[i]"
+            (pointerdown)="startResize($event,i)" (pointermove)="resize($event)" (pointerup)="stopResize($event)"
+            (pointercancel)="stopResize($event)" (lostpointercapture)="stopResize($event)" (keydown)="resizeKey($event,i)"
+            (dblclick)="resetColumn(i)"></button>
+        </th>
+      }
+    </tr></thead>
+    <tbody>
+      @if(editing()){
+        @for(row of rows().controls; track row; let rowIndex=$index){
+          <tr>
+            @for(column of columns; track column.key){
+              <td [class.money]="column.kind==='money'">
+                @switch(column.kind){
+                  @case('select'){
+                    <select [formControl]="control(row,column.key)" [attr.aria-label]="'行'+(rowIndex+1)+' '+column.label">
+                      <option [ngValue]="null">選択してください</option>
+                      @if(missingChoice(column,row)){
+                        <option [ngValue]="control(row,column.key).value" disabled>{{optionLabel(column,control(row,column.key).value)}}（選択不可）</option>
+                      }
+                      @for(option of choices(column,row); track option.id){<option [ngValue]="option.id">{{option.code}} {{option.name}}</option>}
+                    </select>
+                  }
+                  @case('money'){
+                    <input type="text" inputmode="decimal" journalMoneyInput maxlength="32" autocomplete="off"
+                      [formControl]="control(row,column.key)" [attr.aria-label]="'行'+(rowIndex+1)+' '+column.label">
+                  }
+                  @case('number'){<input type="number" min="1" max="2147483647" [formControl]="control(row,column.key)" [attr.aria-label]="'行'+(rowIndex+1)+' '+column.label">}
+                  @case('date'){<input type="date" [formControl]="control(row,column.key)" [attr.aria-label]="'行'+(rowIndex+1)+' '+column.label">}
+                  @case('rate'){<span>{{rate(row)}}</span>}
+                  @default{<input type="text" maxlength="500" [formControl]="control(row,column.key)" [attr.aria-label]="'行'+(rowIndex+1)+' '+column.label">}
+                }
+              </td>
+            }
+          </tr>
+        } @empty {<tr><td class="empty" [attr.colspan]="columns.length">明細はありません。</td></tr>}
+      } @else {
+        @for(line of journal()?.lines??[]; track line.id){
+          <tr>@for(column of columns; track column.key){<td [class.money]="column.kind==='money'" [title]="display(column,line)">{{display(column,line)}}</td>}</tr>
+        } @empty {<tr><td class="empty" [attr.colspan]="columns.length">明細はありません。</td></tr>}
+      }
+    </tbody>
+    <tfoot><tr>
+      <th scope="row" colspan="4">合計（JPY）</th>
+      <td class="money" [title]="summary()?.debitTotal | journalJpy">{{summary()?.debitTotal | journalJpy}}</td>
+      <td class="money" [title]="summary()?.creditTotal | journalJpy">{{summary()?.creditTotal | journalJpy}}</td>
+      <td colspan="6" class="difference">差額：{{summary()?.balanceDifference | journalJpy}}</td>
+    </tr></tfoot>
+  </table>
+</div>

@@ -1,4 +1,4 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
@@ -9,6 +9,7 @@ import { LayoutNode } from '../../../../metadata/layout-tree/layout-node.model';
 import { FieldDefinition } from '../../../../metadata/models/field-definition.model';
 import { JournalSummary } from '../models/journal.model';
 import { journalError } from './journal-errors';
+import { formatJpy } from '../adapters/journal-money';
 
 @Injectable()
 export class JournalListFacade {
@@ -20,6 +21,9 @@ export class JournalListFacade {
   private readonly changed=new Subject<void>();
   readonly state=signal({loading:false,error:null as string|null,rows:[] as JournalSummary[],fields:[] as readonly FieldDefinition[],
     layout:null as LayoutNode|null,page:0,size:20,totalPages:0,totalElements:0});
+  readonly displayRows=computed(()=>this.state().rows.map(row=>({...row,
+    debitTotal:formatJpy(row.debitTotal),creditTotal:formatJpy(row.creditTotal),
+  })));
   load(page=0): void {
     this.changed.next();this.state.update(s=>({...s,loading:true,error:null}));
     forkJoin({page:this.api.list(page,this.state().size),metadata:this.metadata.getLayout('ACCOUNTING_JOURNAL_LIST')})

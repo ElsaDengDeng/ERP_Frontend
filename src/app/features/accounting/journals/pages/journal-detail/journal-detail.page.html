@@ -40,30 +40,69 @@
         <button type="button" [disabled]="!facade.canRetry()" (click)="facade.retryEvent()">理由を付けて再実行</button>
       </section>
     }
-    @if(facade.layout(); as tree){
-      @if(facade.context(); as context){
-        <section class="card">
-          @if(facade.editMode()){
-            <div class="toolbar">
-              <button type="button" [disabled]="!facade.canEdit()||facade.editor.lines.length>=200" (click)="facade.addLine()">明細を追加</button>
-              <label>削除する明細<select [formControl]="removeIndex" [disabled]="facade.busy()">
-                <option [ngValue]="null">選択してください</option>
-                @for(row of facade.editor.lines.controls;track row;let i=$index){<option [ngValue]="i">行 {{row.controls.lineNo.value}}</option>}
-              </select></label>
-              <button type="button" [disabled]="facade.busy()||removeIndex.value===null" (click)="removeLine()">選択行を削除</button>
-            </div>
-          }
-          <fieldset [disabled]="facade.busy()||(facade.editMode()&&!facade.canEdit())">
-            <app-layout-renderer [layoutTree]="tree" [fieldDefinitions]="facade.fields()" [dataContext]="context"
-              [formGroup]="facade.form" [selectOptions]="facade.selectOptions()"
-              [rowSelectOptions]="facade.rowSelectOptions()" />
-          </fieldset>
-          @if(facade.editMode()&&facade.form.touched&&facade.form.invalid){
-            <p class="message error">必須項目、整数円、借貸、行番号、取引先の入力を確認してください。</p>
-          }
-        </section>
+    <section class="card">
+      <h2>仕訳情報</h2>
+      <fieldset [formGroup]="facade.form" [disabled]="facade.busy()||(facade.editMode()&&!facade.canEdit())">
+        <div class="journal-header-grid">
+          <label>仕訳番号
+            @if(facade.editMode()){<input formControlName="journalNo" maxlength="40">}
+            @else{<span>{{journal.journalNo}}</span>}
+          </label>
+          <label>会計期間
+            @if(facade.editMode()){
+              <select formControlName="fiscalPeriodId"><option [ngValue]="null">選択してください</option>
+                @for(period of facade.periodOptions();track period.id){<option [ngValue]="period.id">{{period.code}} {{period.name}}</option>}
+              </select>
+            } @else{<span>{{periodName(journal.fiscalPeriodId)}}</span>}
+          </label>
+          <label>通貨<span>JPY（日本円）</span></label>
+          <label>伝票日
+            @if(facade.editMode()){<input type="date" formControlName="documentDate">}
+            @else{<span>{{journal.documentDate | date:'yyyy/MM/dd'}}</span>}
+          </label>
+          <label>転記日
+            @if(facade.editMode()){<input type="date" formControlName="postingDate">}
+            @else{<span>{{journal.postingDate | date:'yyyy/MM/dd'}}</span>}
+          </label>
+          <label>発生元<span>{{journal.sourceType}}</span></label>
+          <label class="full-row">摘要
+            @if(facade.editMode()){<textarea formControlName="description" maxlength="500"></textarea>}
+            @else{<span>{{journal.description}}</span>}
+          </label>
+        </div>
+      </fieldset>
+      <dl class="journal-audit">
+        <div><dt>申請者</dt><dd>{{journal.submittedBy||'—'}}</dd></div>
+        <div><dt>承認者</dt><dd>{{journal.approvedBy||'—'}}</dd></div>
+        <div><dt>転記者</dt><dd>{{journal.postedBy||'—'}}</dd></div>
+        <div><dt>転記日時</dt><dd>{{journal.postedAt ? (journal.postedAt | date:'yyyy/MM/dd HH:mm':'+0900') : '—'}}</dd></div>
+      </dl>
+      <div class="journal-totals" aria-label="仕訳合計（JPY）">
+        <div><span>借方合計（JPY）</span><strong>{{facade.totals()?.debitTotal | journalJpy}}</strong></div>
+        <div><span>貸方合計（JPY）</span><strong>{{facade.totals()?.creditTotal | journalJpy}}</strong></div>
+        <div><span>差額（JPY）</span><strong>{{facade.totals()?.balanceDifference | journalJpy}}</strong></div>
+      </div>
+    </section>
+    <section class="card journal-lines-card">
+      <h2>仕訳明細</h2>
+      @if(facade.editMode()){
+        <div class="toolbar">
+          <button type="button" [disabled]="!facade.canEdit()||facade.editor.lines.length>=200" (click)="facade.addLine()">明細を追加</button>
+          <label>削除する明細<select [formControl]="removeIndex" [disabled]="facade.busy()">
+            <option [ngValue]="null">選択してください</option>
+            @for(row of facade.editor.lines.controls;track row;let i=$index){<option [ngValue]="i">行 {{row.controls.lineNo.value}}</option>}
+          </select></label>
+          <button type="button" [disabled]="!facade.canEdit()||removeIndex.value===null" (click)="removeLine()">選択行を削除</button>
+        </div>
       }
-    }
+      <fieldset [disabled]="facade.busy()||(facade.editMode()&&!facade.canEdit())">
+        <app-journal-lines-table [journal]="journal" [rows]="facade.editor.lines" [editing]="facade.editMode()"
+          [options]="facade.options()" [summary]="facade.totals()" />
+      </fieldset>
+      @if(facade.editMode()&&facade.form.touched&&facade.form.invalid){
+        <p class="message error">必須項目、整数円、借貸、行番号、取引先の入力を確認してください。</p>
+      }
+    </section>
     @if(journal.status==='POSTED'&&journal.sourceType==='MANUAL'&&journal.originalJournalId===null){
       <button type="button" [disabled]="facade.busy()" (click)="facade.openReversal()">対応する逆仕訳を開く</button>
     }

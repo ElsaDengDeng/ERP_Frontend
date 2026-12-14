@@ -3,13 +3,15 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { distinctUntilChanged, map, of, switchMap } from 'rxjs';
-import { LayoutRendererComponent } from '../../../../../metadata/renderer/layout-renderer/layout-renderer.component';
+import { DatePipe } from '@angular/common';
+import { JournalLinesTableComponent } from '../../components/journal-lines-table/journal-lines-table.component';
+import { JournalJpyPipe } from '../../adapters/journal-money';
 import { WorkflowActionBarComponent } from '../../../../../metadata/renderer/workflow-action-bar/workflow-action-bar.component';
 import { JournalDetailFacade } from '../../application/journal-detail.facade';
 import { positiveId } from '../../adapters/journal-json';
 
 @Component({
-  selector: 'app-journal-detail', imports: [RouterLink, ReactiveFormsModule, LayoutRendererComponent, WorkflowActionBarComponent],
+  selector: 'app-journal-detail', imports: [RouterLink, ReactiveFormsModule, DatePipe, JournalLinesTableComponent, JournalJpyPipe, WorkflowActionBarComponent],
   providers: [JournalDetailFacade], templateUrl: './journal-detail.page.html', styleUrl: './journal-detail.page.scss',
 })
 export class JournalDetailPage {
@@ -33,6 +35,10 @@ export class JournalDetailPage {
     let id: number;
     try { id = positiveId(journal?.id ?? this.route.snapshot.paramMap.get('journalId')); } catch { return; }
     this.facade.load(id).subscribe();
+  }
+  protected periodName(id: number): string {
+    const period=this.facade.options()?.fiscalPeriods.find(period=>period.id===id);
+    return period?period.code+' '+period.name:'#'+id;
   }
   canLeave(): boolean {
     if (this.facade.busy()) return false;

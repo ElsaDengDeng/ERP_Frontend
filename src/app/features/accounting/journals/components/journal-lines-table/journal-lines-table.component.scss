@@ -1,0 +1,25 @@
+:host { display: block; width: 100%; min-width: 0; max-width: 100%; }
+.table-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.table-tools p { margin: 0; font-size: .75rem; line-height: 1.7; color: #64736a; }
+.table-tools button { background: #fff; color: #315840; border: 1px solid #bdc9c2; border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+.table-frame { width: 100%; min-width: 0; max-width: 100%; max-height: 65vh; overflow: auto; overscroll-behavior-x: contain; border: 1px solid #dfe5e1; border-radius: 8px; }
+table { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: .85rem; }
+caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+th, td { box-sizing: border-box; padding: 10px; border-right: 1px solid #e3e9e5; border-bottom: 1px solid #e3e9e5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+th { position: relative; background: #f1f5f2; color: #4b5b52; font-size: .75rem; }
+thead th { position: sticky; top: 0; z-index: 2; padding: 0; height: 42px; }
+.column-label { display: block; overflow: hidden; text-overflow: ellipsis; padding: 10px 18px 10px 10px; }
+.column-resizer { position: absolute; top: 0; right: 0; width: 12px; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: col-resize; touch-action: none; user-select: none; }
+.column-resizer::after { content: ''; position: absolute; right: 4px; top: 8px; bottom: 8px; width: 2px; background: #b4c6bb; }
+.column-resizer:hover, .column-resizer:focus-visible { background: #d3e7dc; outline: 2px solid #367052; outline-offset: -2px; }
+td { background: #fff; color: #26352e; }
+tbody tr:nth-child(even) td { background: #fbfcfb; }
+tbody tr:hover td, tbody tr:focus-within td { background: #f2f8f4; }
+.money { text-align: right; font-variant-numeric: tabular-nums; }
+input, select { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; padding: 7px 5px; border: 1px solid #bdc9c2; border-radius: 5px; font: inherit; background: #fff; color: inherit; }
+.money input { text-align: right; font-variant-numeric: tabular-nums; }
+input.ng-touched.ng-invalid, select.ng-touched.ng-invalid { border-color: #a83e32; }
+input:focus-visible, select:focus-visible, .table-frame:focus-visible, .table-tools button:focus-visible { outline: 2px solid #367052; outline-offset: -2px; }
+tfoot th, tfoot td { position: sticky; bottom: 0; z-index: 1; background: #edf2ef; font-weight: 700; }
+.difference { text-align: left; }
+.empty { padding: 28px 12px; text-align: center; color: #64736a; }

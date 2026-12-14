@@ -5,16 +5,11 @@ import { Router } from '@angular/router';
 import { catchError, defer, distinctUntilChanged, exhaustMap, filter, finalize, forkJoin, map,
   Observable, of, Subject, switchMap, take, takeUntil, takeWhile, timer } from 'rxjs';
 import { JournalApiService } from '../../../../core/api/journal-api.service';
-import { MetadataService } from '../../../../metadata/services/metadata.service';
-import { LayoutTreeBuilderService } from '../../../../metadata/services/layout-tree-builder.service';
-import { LayoutNode } from '../../../../metadata/layout-tree/layout-node.model';
-import { FieldDefinition } from '../../../../metadata/models/field-definition.model';
 import { WorkflowService } from '../../../../workflow/services/workflow.service';
 import { WorkflowState } from '../../../../workflow/models/workflow-state.model';
 import { WorkflowAction } from '../../../../workflow/models/workflow-action.model';
 import { JournalAction, JournalEvent, JournalOptions, JournalView } from '../models/journal.model';
-import { fieldsForJournal, journalDisplay, optionsForJournal, rowOptions } from '../adapters/journal-layout.adapter';
-import { positiveId } from '../adapters/journal-json';
+import { positiveId, totals } from '../adapters/journal-json';
 import { JournalEditorForm, localDate } from './journal-editor.form';
 import { journalError, uncertainMutation } from './journal-errors';
 import { JournalPostingRecovery, PostingRecovery } from './journal-posting-recovery';
@@ -40,8 +35,6 @@ export function assertJournal(journal: JournalView,id?: number): void {
 @Injectable()
 export class JournalDetailFacade {
   private readonly api=inject(JournalApiService);
-  private readonly metadata=inject(MetadataService);
-  private readonly builder=inject(LayoutTreeBuilderService);
   private readonly workflows=inject(WorkflowService);
   private readonly recoveryStore=inject(JournalPostingRecovery);
   private readonly router=inject(Router);
@@ -69,16 +62,11 @@ export class JournalDetailFacade {
     postingDate:new FormControl(localDate(),{nonNullable:true,validators:[Validators.required]}),
     reason:new FormControl('',{nonNullable:true,validators:[Validators.required,Validators.maxLength(500)]}),
   });
-  private readonly detailTree=signal<LayoutNode|null>(null);
-  private readonly editTree=signal<LayoutNode|null>(null);
-  private readonly detailDefinitions=signal<readonly FieldDefinition[]>([]);
-  private readonly editDefinitions=signal<readonly FieldDefinition[]>([]);
-  readonly layout=computed(()=>this.editMode()?this.editTree():this.detailTree());
-  readonly fields=computed(()=>fieldsForJournal(this.editMode()?this.editDefinitions():this.detailDefinitions(),this.editMode()));
-  readonly context=computed(()=>{this.tick(); const j=this.document();return j?
-    this.editMode()?this.editor.context(j,this.options()):journalDisplay(j,this.options()):null;});
-  readonly selectOptions=computed(()=>optionsForJournal(this.options()));
-  readonly rowSelectOptions=computed(()=>{this.tick();return rowOptions(this.options(),this.form.getRawValue().lines);});
+  readonly totals=computed(()=>{this.tick();const journal=this.document();
+    return this.editMode()?totals(this.form.getRawValue().lines):journal?{
+      debitTotal:journal.debitTotal,creditTotal:journal.creditTotal,balanceDifference:journal.balanceDifference,
+    }:null;
+  });
   readonly periodOptions=computed(()=>this.options()?.fiscalPeriods.filter(o=>o.selectable)??[]);
   readonly dirty=computed(()=>{this.tick();return this.editMode()&&this.form.dirty;});
   readonly pending=computed(()=>['PENDING','PROCESSING'].includes(this.postingEvent()?.status??'')||
@@ -132,8 +120,6 @@ export class JournalDetailFacade {
         if(expectedPosted&&journal.status!=='POSTED') throw new Error('転記イベントと仕訳の状態を確認してください。');
         return forkJoin({
           journal:of(journal),
-          detail:this.metadata.getLayout('ACCOUNTING_JOURNAL_DETAIL'),
-          edit:this.metadata.getLayout('ACCOUNTING_JOURNAL_EDIT'),
           workflow:this.workflows.getRuntime('JOURNAL',id).pipe(catchError(error=>{
             this.workflowError.set(journalError(error,'Workflowを取得できません。参照のみ可能です。'));return of(null);
           })),
@@ -142,8 +128,6 @@ export class JournalDetailFacade {
           })),
         });
       }),map(result=>{
-        this.detailTree.set(this.builder.build(result.detail.nodes));this.editTree.set(this.builder.build(result.edit.nodes));
-        this.detailDefinitions.set(result.detail.fields);this.editDefinitions.set(result.edit.fields);
         this.editor.load(result.journal);this.document.set(result.journal);this.workflow.set(result.workflow);
         this.options.set(result.options);this.optionsDate.set(result.options?result.journal.documentDate:null);
         this.loading.set(false);this.requiresReload.set(false);
@@ -152,7 +136,7 @@ export class JournalDetailFacade {
         if(recovery?.eventId) this.poll(recovery.eventId,id,result.journal.financialRevision);
       }),catchError(error=>{
         this.loading.set(false);this.requiresReload.set(true);
-        this.error.set(journalError(error,'仕訳または画面定義を取得できません。'));return of(undefined);
+        this.error.set(journalError(error,'仕訳を取得できません。'));return of(undefined);
       }),takeUntil(this.changed),takeUntilDestroyed(this.destroyRef));
     });
   }

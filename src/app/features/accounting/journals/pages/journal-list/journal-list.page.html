@@ -8,7 +8,7 @@
       @if(state.error){<p class="message error" role="alert">{{state.error}}</p>}
       @if(state.loading){<p role="status">読み込んでいます…</p>}
       @else if(state.layout; as tree){
-        <app-metadata-table [layoutTree]="tree" [fields]="state.fields" [rows]="state.rows"
+        <app-metadata-table [layoutTree]="tree" [fields]="state.fields" [rows]="facade.displayRows()"
           [rowNavigationEnabled]="true" emptyMessage="仕訳はありません。" (rowActivated)="facade.open($event)" />
       }
       <footer class="pagination"><span>{{state.totalPages===0?0:state.page+1}} / {{state.totalPages}} ページ</span>

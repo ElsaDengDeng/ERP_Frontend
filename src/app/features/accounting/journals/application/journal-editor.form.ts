@@ -2,6 +2,7 @@ import { FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@ang
 import { Subscription } from 'rxjs';
 import { JournalDraft, JournalLineInput, JournalOptions, JournalView } from '../models/journal.model';
 import { positiveId, totals, yen } from '../adapters/journal-json';
+import { formatJpy } from '../adapters/journal-money';
 
 const integer: ValidatorFn = c => c.value===null || (Number.isSafeInteger(c.value)&&c.value>0) ? null : {integer:true};
 const money: ValidatorFn = c => {try {yen(c.value); return null;} catch {return {yen:true};}};
@@ -85,7 +86,7 @@ export class JournalEditorForm {
     const raw=this.form.getRawValue(), total=totals(raw.lines);
     return {...view,...raw,currencyCode:'JPY',sourceType:view?.sourceType??'MANUAL',status:view?.status??'DRAFT',
       postedAt:view?.postedAt??null,postedBy:view?.postedBy??null,
-      debitTotal:total?.debitTotal??'未確定',creditTotal:total?.creditTotal??'未確定',balanceDifference:total?.balanceDifference??'未確定',
+      debitTotal:total?formatJpy(total.debitTotal):'未確定',creditTotal:total?formatJpy(total.creditTotal):'未確定',balanceDifference:total?formatJpy(total.balanceDifference):'未確定',
       lines:raw.lines.map(row=>({...row,taxRateSnapshot:options?.taxCodes.find(t=>t.id===row.taxCodeId)?.rate??
         view?.lines.find(l=>l.lineNo===row.lineNo&&l.taxCodeId===row.taxCodeId)?.taxRateSnapshot??null}))};
   }
